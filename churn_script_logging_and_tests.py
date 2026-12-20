@@ -321,6 +321,48 @@ def test_train_models(train_models):
         raise err
 
 
+def test_main(main_func):
+    """
+    Verify that main() orchestrates the complete churn pipeline.
+
+    Runs the whole workflow end to end (output directories, data
+    import, EDA, feature engineering, model training and evaluation)
+    and asserts that every expected artefact is produced: the five EDA
+    images, both saved models and the five result images.
+
+    input:
+            main_func: the churn_library.main function
+    output:
+            None
+    """
+    expected_files = [
+        os.path.join(EDA_DIR, "churn_distribution.png"),
+        os.path.join(EDA_DIR, "customer_age_distribution.png"),
+        os.path.join(EDA_DIR, "marital_status_distribution.png"),
+        os.path.join(EDA_DIR, "total_transaction_distribution.png"),
+        os.path.join(EDA_DIR, "heatmap.png"),
+        os.path.join(MODELS_DIR, "rfc_model.pkl"),
+        os.path.join(MODELS_DIR, "logistic_model.pkl"),
+        os.path.join(RESULTS_DIR, "logistic_results.png"),
+        os.path.join(RESULTS_DIR, "rf_results.png"),
+        os.path.join(RESULTS_DIR, "roc_curve_result.png"),
+        os.path.join(RESULTS_DIR, "feature_importances.png"),
+        os.path.join(RESULTS_DIR, "shap_summary.png"),
+    ]
+    try:
+        main_func()
+        for path in expected_files:
+            assert os.path.isfile(path), f"Missing output: {path}"
+        logging.info(
+            "test_main: SUCCESS - full pipeline orchestration produced "
+            "all %d artefacts",
+            len(expected_files),
+        )
+    except Exception as err:
+        logging.error("test_main: FAILED - %s", err)
+        raise err
+
+
 if __name__ == "__main__":
     os.makedirs(LOGS_DIR, exist_ok=True)
 
@@ -332,5 +374,6 @@ if __name__ == "__main__":
     test_classification_report_image(cls.classification_report_image)
     test_feature_importance_plot(cls.feature_importance_plot)
     test_train_models(cls.train_models)
+    test_main(cls.main)
 
     print("All tests completed. Check logs/churn_library.log for details.")

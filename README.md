@@ -119,7 +119,8 @@ python churn_library.py
 > five EDA plots, performs the train/test split (70/30, `random_state=42`),
 > encodes the five categorical features using statistics fitted on the
 > training fold only, tunes a Random Forest with a 5-fold `GridSearchCV`,
-> trains the Logistic Regression, saves both fitted models with `joblib`, and
+> trains the Logistic Regression on standardized features (scaler +
+> estimator pipeline), saves both fitted models with `joblib`, and
 > writes the ROC curve comparison, classification reports and feature
 > importance plots. The grid search trains 120 model combinations, so the run
 > typically takes a few minutes.
@@ -137,7 +138,9 @@ python churn_script_logging_and_tests.py
 > directories exist, all five EDA images are created, every
 > `<category>_Churn` column is present, the four train/test arrays are
 > non-empty, the classification report and feature importance images are
-> rendered, and both model files exist. Each check appends a timestamped
+> rendered, both model files exist, and the complete `main()` pipeline is
+> executed end to end to confirm all twelve artefacts are produced. Each
+> check appends a timestamped
 > `SUCCESS` or `FAILED` message (including the exception text) to
 > `logs/churn_library.log`; any failure is re-raised so the process exits
 > with a non-zero status. The log file is truncated at the start of every

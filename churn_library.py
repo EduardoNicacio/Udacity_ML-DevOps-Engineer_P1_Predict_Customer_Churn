@@ -26,6 +26,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import RocCurveDisplay, classification_report
 from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 matplotlib.use("Agg", force=True)  # non-interactive backend, headless safe
 
@@ -350,8 +352,15 @@ def train_models(x_train, x_test, y_train, y_test):
     """
     Train models and save outputs.
 
+    Trains a grid-searched Random Forest and a Logistic Regression
+    whose features are standardized by a scaling pipeline, saves both
+    fitted models, and writes the ROC curve, classification report and
+    feature importance artefacts.
+
     input:
-            train/test data
+            x_train, x_test, y_train, y_test: train/test feature
+                matrices and labels produced by
+                perform_feature_engineering
     output:
             None
     """
@@ -372,7 +381,15 @@ def train_models(x_train, x_test, y_train, y_test):
     cv_rfc.fit(x_train, y_train)
     rfc_model = cv_rfc.best_estimator_
 
-    lrc = LogisticRegression(solver="lbfgs", max_iter=3000)
+    lrc = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            (
+                "model",
+                LogisticRegression(solver="lbfgs", max_iter=3000),
+            ),
+        ]
+    )
     lrc.fit(x_train, y_train)
 
     y_train_preds_rf = rfc_model.predict(x_train)
