@@ -6,7 +6,7 @@ Implements data import, EDA, feature engineering, model training,
 and evaluation following clean-code and PEP 8 principles.
 
 Author: Eduardo Nicacio
-Date:   2026-11-16
+Date:   2026-12-20
 """
 
 # The public signature of classification_report_image is fixed by the
